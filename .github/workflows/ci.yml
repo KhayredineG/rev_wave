@@ -23,3 +23,5 @@ jobs:
         run: pytest -q
       - name: Run reproducible smoke evaluation
         run: python scripts/evaluate.py --smoke --output results/smoke
+      - name: Build GitHub Pages report
+        run: python scripts/build_report.py

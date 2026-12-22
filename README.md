@@ -1,6 +1,10 @@
 # RevWave — Retail Sales Analysis & Forecasting
 
+[![CI](https://github.com/KhayredineG/rev_wave/actions/workflows/ci.yml/badge.svg)](https://github.com/KhayredineG/rev_wave/actions/workflows/ci.yml)
+
 Time-series analysis and demand forecasting for Ecuadorian retail sales, comparing a seasonal-naive baseline, SARIMA, and Holt-Winters on a chronological holdout split.
+
+**Interactive report:** https://khayredineg.github.io/rev_wave/
 
 ## What it does
 
@@ -89,9 +93,12 @@ pytest -q                       # unit + smoke tests
 
 ```
 scripts/evaluate.py            # CLI: load, split, fit, evaluate, chart
+scripts/build_report.py        # Generates the interactive GitHub Pages report
 tests/test_evaluate.py         # pytest suite
 notebooks/sales_analysis.ipynb # EDA, decomposition, interactive Plotly charts
-results/smoke/                 # committed synthetic smoke-test artifacts
+results/kaggle/                # committed real Kaggle metrics + derived series
+results/smoke/                 # committed synthetic CI smoke-test artifacts
+docs/index.html                # GitHub Pages interactive report
 data/                          # Kaggle CSVs (not committed)
 ```
 

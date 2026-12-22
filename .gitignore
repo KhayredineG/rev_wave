@@ -40,9 +40,9 @@ ENV/
 Thumbs.db
 
 # Large Data Files
-data/train.csv
-data/test.csv
-data/oil.csv
-data/stores.csv
-data/holidays_events.csv
+data/
 data/*.csv
+store-sales-time-series-forecasting/
+
+# Tooling caches
+.pytest_cache/

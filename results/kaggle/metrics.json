@@ -1,0 +1,39 @@
+{
+  "dataset": "Kaggle train.csv, store=1, family=GROCERY I",
+  "smoke": false,
+  "train_days": 1350,
+  "test_days": 338,
+  "seasonal_period": 7,
+  "best_model": "SARIMA",
+  "sarima_params": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      0,
+      1,
+      1,
+      7
+    ],
+    "aic": 19948.387498289492
+  },
+  "metrics": {
+    "Seasonal Naive": {
+      "rmse": 662.7815718487113,
+      "mae": 478.16715976331363,
+      "mape": 19.693870604067865
+    },
+    "SARIMA": {
+      "rmse": 590.3454961365688,
+      "mae": 371.9552032574138,
+      "mape": 17.272015818041506
+    },
+    "Holt-Winters": {
+      "rmse": 624.9650703047051,
+      "mae": 404.171370367868,
+      "mape": 17.280563784121057
+    }
+  }
+}

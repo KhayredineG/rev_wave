@@ -14,7 +14,21 @@ Python · Pandas · NumPy · statsmodels · scikit-learn (metrics) · Matplotlib
 
 ## Results
 
-### Reproducible synthetic smoke test (committed)
+### Real Kaggle dataset (committed)
+
+`python scripts/evaluate.py --data-dir data --store 1 --family "GROCERY I" --output results/kaggle`
+— 1,350 training days / 338 holdout days, seasonal period 7.
+
+| Model | RMSE | MAE | MAPE (%) |
+| --- | ---: | ---: | ---: |
+| Seasonal Naive | 662.78 | 478.17 | 19.69 |
+| **SARIMA (1,1,1)(0,1,1,7)** | **590.35** | **371.96** | **17.27** |
+| Holt-Winters | 624.97 | 404.17 | 17.28 |
+
+SARIMA reduced holdout RMSE by **10.9%** and MAE by **22.2%** versus the seasonal-naive baseline (MAPE down 2.42 pp).
+Artifacts: [`results/kaggle/metrics.json`](results/kaggle/metrics.json), `metrics.csv`, `model_comparison.png`, `forecast_comparison.png`, `future_forecast.csv`.
+
+### Reproducible synthetic smoke test (CI)
 
 `python scripts/evaluate.py --smoke` runs on a deterministic 730-day synthetic series (weekly seasonality + trend + noise, seed 42), 584 training days / 146 holdout days, seasonal period 7. These numbers validate the pipeline in CI — **they are not Kaggle dataset results**.
 
@@ -26,9 +40,9 @@ Python · Pandas · NumPy · statsmodels · scikit-learn (metrics) · Matplotlib
 
 Artifacts: [`results/smoke/metrics.json`](results/smoke/metrics.json), `metrics.csv`, `model_comparison.png`, `forecast_comparison.png`, `future_forecast.csv`.
 
-### Real Kaggle dataset
+### Running on the real Kaggle dataset
 
-The Kaggle CSVs are not bundled (dataset size/license). To reproduce measured results on the real data:
+The Kaggle CSVs are not bundled (dataset size/license); results for `store=1`, `family="GROCERY I"` are committed in `results/kaggle/`. To reproduce them or evaluate another store/family:
 
 1. Accept the competition rules and download the dataset from the Kaggle link above.
 2. Place `train.csv`, `stores.csv`, `oil.csv`, and `holidays_events.csv` in `data/` (gitignored).
@@ -52,8 +66,12 @@ This prints and writes `results/kaggle/metrics.json`, `metrics.csv`, comparison 
 | :---: | :---: | :---: | :---: | :---: |
 | ![A](a_stores.png) | ![B](b_stores.png) | ![C](c_stores.png) | ![D](d_stores.png) | ![E](e_stores.png) |
 
-### Model comparison (synthetic smoke run)
-| Error metrics | Train / test / forecasts |
+### Model comparison
+| Kaggle: error metrics | Kaggle: train / test / forecasts |
+| :---: | :---: |
+| ![Metrics](results/kaggle/model_comparison.png) | ![Forecasts](results/kaggle/forecast_comparison.png) |
+
+| Synthetic smoke: error metrics | Synthetic smoke: train / test / forecasts |
 | :---: | :---: |
 | ![Metrics](results/smoke/model_comparison.png) | ![Forecasts](results/smoke/forecast_comparison.png) |
 

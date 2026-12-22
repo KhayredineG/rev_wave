@@ -1,0 +1,39 @@
+{
+  "dataset": "synthetic smoke-test series (730 days, seed=42)",
+  "smoke": true,
+  "train_days": 584,
+  "test_days": 146,
+  "seasonal_period": 7,
+  "best_model": "SARIMA",
+  "sarima_params": {
+    "order": [
+      1,
+      1,
+      1
+    ],
+    "seasonal_order": [
+      1,
+      1,
+      1,
+      7
+    ],
+    "aic": 4430.54370841082
+  },
+  "metrics": {
+    "Seasonal Naive": {
+      "rmse": 21.060223578947028,
+      "mae": 16.816644833457836,
+      "mape": 9.884587403653807
+    },
+    "SARIMA": {
+      "rmse": 12.643890128272616,
+      "mae": 10.360897068397037,
+      "mape": 6.196122776423325
+    },
+    "Holt-Winters": {
+      "rmse": 12.683640123151877,
+      "mae": 10.318341579225853,
+      "mape": 6.167140385422173
+    }
+  }
+}

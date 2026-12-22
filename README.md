@@ -1,155 +1,84 @@
-# RevWave 🌊
+# RevWave — Retail Sales Analysis & Forecasting
 
-A comprehensive retail sales analysis and forecasting project. Using advanced data analytics and interactive visualizations, RevWave helps businesses understand their sales patterns and make data-driven decisions with sophisticated time series modeling (SARIMA and Holt-Winters).
+Time-series analysis and demand forecasting for Ecuadorian retail sales, comparing a seasonal-naive baseline, SARIMA, and Holt-Winters on a chronological holdout split.
 
-## Project Visualizations 📈
+## What it does
 
-### Weekly Sales Patterns
-![Weekly Sales Analysis](weekly_sales.png)
-*Comprehensive analysis of weekly sales patterns showing seasonal trends, overall growth, and market dynamics*
+- Loads daily sales from the [Kaggle Store Sales — Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data) dataset (`train.csv`, `stores.csv`, `oil.csv`, `holidays_events.csv`) and joins store, oil-price, and holiday context.
+- Explores seasonality, store-type performance, product-family demand, and time-series decomposition (`notebooks/sales_analysis.ipynb`).
+- Trains and compares **Seasonal Naive**, **SARIMA** (AIC-selected), and **Holt-Winters** exponential smoothing in a reproducible script (`scripts/evaluate.py`), reporting RMSE, MAE, and MAPE and generating a 180-day forecast from the best model.
 
-### Store Type Performance Analysis
-RevWave analyzes different store types to uncover unique performance patterns and optimization opportunities:
+## Stack
 
-#### Type A & B Stores
-| Store Type A | Store Type B |
-|:------------:|:------------:|
-| ![Type A](a_stores.png) | ![Type B](b_stores.png) |
-| *High-volume urban locations* | *Suburban retail centers* |
+Python · Pandas · NumPy · statsmodels · scikit-learn (metrics) · Matplotlib · Seaborn · Plotly · Jupyter · pytest
 
-#### Type C & D Stores
-| Store Type C | Store Type D |
-|:------------:|:------------:|
-| ![Type C](c_stores.png) | ![Type D](d_stores.png) |
-| *Mid-size market stores* | *Premium locations* |
+## Results
 
-#### Type E Stores
-![Type E](e_stores.png)
-*Specialized retail locations with unique sales patterns*
+### Reproducible synthetic smoke test (committed)
 
-### Forecasting Results
-![SARIMA Forecast](forecast_SARIMA.png)
-*Advanced SARIMA model forecast demonstrating predicted sales trends and patterns*
+`python scripts/evaluate.py --smoke` runs on a deterministic 730-day synthetic series (weekly seasonality + trend + noise, seed 42), 584 training days / 146 holdout days, seasonal period 7. These numbers validate the pipeline in CI — **they are not Kaggle dataset results**.
 
-### Confidence Intervals
-![Confidence Intervals](confidence_intervals_forecast.png)
-*Forecast reliability assessment with 95% confidence intervals for precise decision-making*
+| Model | RMSE | MAE | MAPE (%) |
+| --- | ---: | ---: | ---: |
+| Seasonal Naive | 21.06 | 16.82 | 9.88 |
+| **SARIMA (1,1,1)(1,1,1,7)** | **12.64** | 10.36 | 6.20 |
+| Holt-Winters | 12.68 | 10.32 | 6.17 |
 
-## Features ✨
-- **Multi-dimensional Analysis**: Comprehensive analysis across different store types and product categories
-- **Time Series Decomposition**: Advanced trend and seasonality analysis
-- **External Factor Analysis**: Impact evaluation of holidays and oil prices on sales
-- **Comparative Modeling**: SARIMA vs Holt-Winters forecasting models
-- **Interactive Visualizations**: Rich, interactive dashboards for deep insights
+Artifacts: [`results/smoke/metrics.json`](results/smoke/metrics.json), `metrics.csv`, `model_comparison.png`, `forecast_comparison.png`, `future_forecast.csv`.
 
-## Technical Stack 🛠️
+### Real Kaggle dataset
 
-- **Core**: Python 3.x
-- **Data Processing**: Pandas, NumPy
-- **Visualization**: Plotly, Matplotlib, Seaborn
-- **Modeling**: statsmodels, scikit-learn
+The Kaggle CSVs are not bundled (dataset size/license). To reproduce measured results on the real data:
 
-## Getting Started 🚀
+1. Accept the competition rules and download the dataset from the Kaggle link above.
+2. Place `train.csv`, `stores.csv`, `oil.csv`, and `holidays_events.csv` in `data/` (gitignored).
+3. Run:
 
-1. Clone the repository:
 ```bash
-git clone https://github.com/KhayredineG/rev_wave.git
-cd rev_wave
+python scripts/evaluate.py --data-dir data --store 1 --family "GROCERY I" --output results/kaggle
 ```
 
-2. Create and activate virtual environment:
-```bash
-python -m venv .venv
-.venv\Scripts\activate  # Windows
-source .venv/bin/activate  # Unix/MacOS
-```
+This prints and writes `results/kaggle/metrics.json`, `metrics.csv`, comparison charts, and `future_forecast.csv` for the selected store/product family. Change `--store` / `--family` to evaluate other series.
 
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+## Charts
 
-4. Download the dataset from [Kaggle Store Sales Competition](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data)
+### Exploratory analysis
+| Weekly sales | SARIMA forecast | 95% confidence interval |
+| :---: | :---: | :---: |
+| ![Weekly sales](weekly_sales.png) | ![SARIMA forecast](forecast_SARIMA.png) | ![Confidence intervals](confidence_intervals_forecast.png) |
 
-5. Open and run the analysis notebook:
-```bash
-jupyter notebook notebooks/sales_analysis.ipynb
-```
-- **Interactive Computing**: Jupyter Notebooks
+### Store-type performance
+| Type A | Type B | Type C | Type D | Type E |
+| :---: | :---: | :---: | :---: | :---: |
+| ![A](a_stores.png) | ![B](b_stores.png) | ![C](c_stores.png) | ![D](d_stores.png) | ![E](e_stores.png) |
 
-## Getting Started 🚀
+### Model comparison (synthetic smoke run)
+| Error metrics | Train / test / forecasts |
+| :---: | :---: |
+| ![Metrics](results/smoke/model_comparison.png) | ![Forecasts](results/smoke/forecast_comparison.png) |
 
-1. Clone the repository:
-```bash
-git clone https://github.com/KhayredineG/rev_wave.git
-cd rev_wave
-```
+## Setup
 
-2. Create and activate virtual environment:
 ```bash
 python -m venv .venv
-.venv\Scripts\activate  # Windows
-source .venv/bin/activate  # Unix/MacOS
-```
-
-3. Install dependencies:
-```bash
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS / Linux
 pip install -r requirements.txt
+pytest -q                       # unit + smoke tests
 ```
 
-4. Download the dataset from [Kaggle Store Sales Competition](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data)
+## Project layout
 
-5. Explore the analysis in `notebooks/sales_analysis.ipynb`
+```
+scripts/evaluate.py            # CLI: load, split, fit, evaluate, chart
+tests/test_evaluate.py         # pytest suite
+notebooks/sales_analysis.ipynb # EDA, decomposition, interactive Plotly charts
+results/smoke/                 # committed synthetic smoke-test artifacts
+data/                          # Kaggle CSVs (not committed)
+```
 
----
+## Limitations
 
-### **Project Tasks and Workflow**
-
-**Phase 1: Data Acquisition and Preparation**
-
-1.  **Data Ingestion:**
-    *   Load the sales dataset (e.g., from a CSV file) into a Pandas DataFrame.
-    *   (Optional Bonus Task): Set up a local PostgreSQL or SQLite database, import the CSV data into a `sales` table, and then use Python's `sqlalchemy` or `psycopg2`/`sqlite3` libraries to query the data and load it into your DataFrame. Practice writing SQL queries to aggregate data by month or product category before loading.
-
-2.  **Data Cleaning and Preprocessing:**
-    *   Handle missing values in critical columns (`Units_Sold`, `Price`). Justify your choice of imputation method (e.g., mean, median, forward-fill).
-    *   Ensure the `Date` column is in the correct datetime format and set it as the DataFrame index.
-    *   Check for and handle any duplicates or anomalies (e.g., negative sales units, zero price).
-    *   Create new features (feature engineering), such as `DayOfWeek`, `Month`, `Year`, and `Revenue` (`Units_Sold` * `Price`).
-
-**Phase 2: Exploratory Data Analysis (EDA)**
-
-*   **Overall Sales Trend:** Plot the total monthly or weekly sales revenue over time to visualize the long-term trend.
-*   **Seasonality Analysis:**
-    *   Use box plots to show sales distribution by month and day of the week to identify seasonal patterns.
-    *   Generate a time series decomposition plot (using `statsmodels.tsa.seasonal_decompose`) to separate the trend, seasonal, and residual components of the sales data.
-*   **Top Performers:** Identify and visualize the top-performing products, stores, or regions.
-*   **Correlation Analysis:** Explore relationships between different numerical features. For instance, is there a correlation between the price of a product and the units sold?
-
-**Phase 3: Time Series Forecasting**
-
-1.  **Model Selection:**
-    *   You will implement and compare at least two of the following time series forecasting models:
-        *   **ARIMA/SARIMA:** A classical statistical model for time series forecasting. Perform differencing and use ACF/PACF plots to determine the optimal parameters (p, d, q) and (P, D, Q, s).
-        *   **Exponential Smoothing (Holt-Winters):** Suitable for data with trend and seasonality.
-        *   **Machine Learning Model:** Use `scikit-learn` to implement a regression model (e.g., Linear Regression, RandomForestRegressor) using lagged features and time-based features (`Month`, `DayOfWeek`, etc.) to predict future sales.
-
-2.  **Model Training and Evaluation:**
-    *   Split the dataset into a training set and a testing set (e.g., use the last 12 months of data for testing).
-    *   Train your selected models on the training data.
-    *   Evaluate model performance on the test set using metrics like Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), and Mean Absolute Percentage Error (MAPE).
-
-3.  **Forecasting:**
-    *   Using your best-performing model, generate a sales forecast for the next 3 to 6 months.
-    *   Visualize the forecast against the historical data, including confidence intervals if applicable.
-
-**Phase 4: Reporting and Deliverables**
-
-Your final submission should be a GitHub repository containing the following:
-
-1.  **Jupyter Notebook (`.ipynb`):** A well-documented notebook that follows the entire workflow from data cleaning to forecasting. It should include code, visualizations, and markdown cells with your analysis, interpretations, and conclusions.
-2.  **Cleaned Dataset (`.csv`):** An exported CSV file of the cleaned and preprocessed data.
-3.  **A `README.md` file:** This file should provide a clear overview of the project, instructions on how to run the code, a summary of your findings, and your final recommendations based on the analysis (e.g., "Sales peak in November and December, suggesting increased inventory is needed," or "Product X shows declining trend and may need a new marketing push.").
-4.  **(Optional) Environment File:** A `requirements.txt` or `environment.yml` file to ensure the reproducibility of your project environment.
-
-This technical prompt provides a structured, end-to-end project that effectively showcases the desired skills using a completely open-source technology stack.
+- The automated evaluation models one `(store_nbr, family)` daily series at a time; the notebook's EDA covers the full dataset.
+- SARIMA uses a small parameter grid with an iteration cap to keep runs tractable; a wider grid or auto-ARIMA can improve accuracy at higher compute cost.
+- exogenous oil-price and holiday signals are used in the EDA joins but not as regressors in `evaluate.py`.

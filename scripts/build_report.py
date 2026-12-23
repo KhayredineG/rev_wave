@@ -111,7 +111,8 @@ def main() -> None:
     naive_mae, best_mae = metrics["Seasonal Naive"]["mae"], metrics[best]["mae"]
     rmse_gain = (naive_rmse - best_rmse) / naive_rmse * 100
     mae_gain = (naive_mae - best_mae) / naive_mae * 100
-    smoke = json.loads((RESULTS / "smoke" / "metrics.json").read_text(encoding="utf-8"))
+    smoke_path = RESULTS / "smoke" / "metrics.json"
+    smoke = json.loads(smoke_path.read_text(encoding="utf-8")) if smoke_path.exists() else None
 
     rows = "".join(
         f"<tr{' class=\"best\"' if n == best else ''}><td>{n}</td>"
@@ -208,7 +209,7 @@ def main() -> None:
     <p class="hint">Built with Python, Pandas, statsmodels, scikit-learn (metrics), Plotly and pytest.</p>
     <p>Download the <a href="https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data">Kaggle Store Sales dataset</a>, place the CSVs in <code>data/</code>, then run:</p>
     <p><code>python scripts/evaluate.py --data-dir data --store 1 --family "GROCERY I" --output results/kaggle</code></p>
-    <p>CI additionally runs a deterministic synthetic smoke check: best model <strong>{smoke['best_model']}</strong>, RMSE {smoke['metrics'][smoke['best_model']]['rmse']:.2f} on 146 synthetic holdout days — validating the pipeline without redistributing Kaggle data.</p>
+    {'<p>CI additionally runs a deterministic synthetic smoke check: best model <strong>' + smoke['best_model'] + '</strong>, RMSE ' + f"{smoke['metrics'][smoke['best_model']]['rmse']:.2f}" + ' on 146 synthetic holdout days — validating the pipeline without redistributing Kaggle data.</p>' if smoke else '<p>CI additionally runs a deterministic synthetic smoke check to validate the pipeline without redistributing Kaggle data.</p>'}
     <p class="hint" style="margin-top:14px"><strong>Limitations:</strong> automated evaluation models one store/product-family series at a time; exogenous oil-price and holiday signals are explored in the notebook but not used as SARIMA regressors; SARIMA uses a capped parameter grid for tractable runtime.</p>
   </section>
 </main>

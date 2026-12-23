@@ -87,7 +87,7 @@
     <p class="hint">Built with Python, Pandas, statsmodels, scikit-learn (metrics), Plotly and pytest.</p>
     <p>Download the <a href="https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data">Kaggle Store Sales dataset</a>, place the CSVs in <code>data/</code>, then run:</p>
     <p><code>python scripts/evaluate.py --data-dir data --store 1 --family "GROCERY I" --output results/kaggle</code></p>
-    <p>CI additionally runs a deterministic synthetic smoke check: best model <strong>SARIMA</strong>, RMSE 12.64 on 146 synthetic holdout days — validating the pipeline without redistributing Kaggle data.</p>
+    <p>CI additionally runs a deterministic synthetic smoke check to validate the pipeline without redistributing Kaggle data.</p>
     <p class="hint" style="margin-top:14px"><strong>Limitations:</strong> automated evaluation models one store/product-family series at a time; exogenous oil-price and holiday signals are explored in the notebook but not used as SARIMA regressors; SARIMA uses a capped parameter grid for tractable runtime.</p>
   </section>
 </main>
